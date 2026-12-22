@@ -18,7 +18,10 @@ fi
 "$destino/toque" version
 
 # Las comprobaciones necesitan `toque sms check`, que las versiones antiguas del CLI no tienen.
-if ! "$destino/toque" sms --help | grep -Eq '^[[:space:]]+check[[:space:]]'; then
+# La ayuda se guarda antes de buscar en ella: en una tubería, `grep -q` termina en la primera
+# coincidencia, el CLI muere a medio escribir y pipefail lo cuenta como fallo, a ratos.
+ayuda="$("$destino/toque" sms --help 2>&1)"
+if ! grep -Eq '^[[:space:]]+check[[:space:]]' <<< "$ayuda"; then
   echo "::error::Este CLI de toque no tiene el comando 'sms check'. Hace falta una versión más reciente."
   exit 1
 fi
