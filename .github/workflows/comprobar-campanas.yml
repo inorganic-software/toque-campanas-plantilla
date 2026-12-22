@@ -1,12 +1,12 @@
 name: Comprobar campañas
 
-# Cada pull request que toca una campaña pasa por `toque sms check`:
-# valida la plantilla contra el CSV y calcula el coste. No envía nada ni gasta créditos.
+# Cada pull request pasa por aquí. Si cambia alguna campaña, `toque sms check` valida la
+# plantilla contra el CSV y calcula el coste; no envía nada ni gasta créditos. Si no cambia
+# ninguna, termina bien: así el check se puede exigir en un ruleset sin bloquear los demás
+# pull requests.
 
 on:
   pull_request:
-    paths:
-      - "campanas/**"
 
 permissions:
   contents: read
