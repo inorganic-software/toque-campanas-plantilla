@@ -30,19 +30,19 @@ jobs:
           exit 1
 
       - name: Descargar el repositorio
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Instalar el CLI de toque
         env:
-          TOQUE_CLI_URL: ${{ vars.TOQUE_CLI_URL }}
+          TOQUE_CLI_VERSION: ${{ vars.TOQUE_CLI_VERSION }}
         run: .github/scripts/instalar-toque.sh
 
       - name: Comprobar las campañas
         env:
           TOQUE_API_KEY: ${{ secrets.TOQUE_API_KEY }}
-          TOQUE_SIN_VISTA_PREVIA: ${{ vars.TOQUE_SIN_VISTA_PREVIA }}
+          TOQUE_VISTA_PREVIA: ${{ vars.TOQUE_VISTA_PREVIA }}
           BASE: ${{ github.event.pull_request.base.sha }}
           CABEZA: ${{ github.event.pull_request.head.sha }}
         run: .github/scripts/comprobar-cambios.sh "$BASE" "$CABEZA"

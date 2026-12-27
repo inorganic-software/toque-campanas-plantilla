@@ -12,8 +12,7 @@ va a guardar teléfonos de tus clientes.
 - **Una campaña es una carpeta** dentro de `campanas/` con dos ficheros: `plantilla.txt` (el
   mensaje, con huecos) y `clientes.csv` (una fila por persona).
 - **Cada pull request se comprueba solo.** Un workflow valida la plantilla contra el CSV, calcula
-  cuántos créditos costaría y enseña cómo quedarían los primeros mensajes. No envía nada ni gasta
-  créditos.
+  cuántos créditos costaría y dice en qué filas hay errores. No envía nada ni gasta créditos.
 - **El envío se lanza a mano**, desde la pestaña Actions. Antes de enviar exige que otra persona
   haya aprobado el pull request de la campaña, la vuelve a comprobar y deja una etiqueta para que
   no salga dos veces.
@@ -52,9 +51,9 @@ Opciones, como variables en **Settings > Secrets and variables > Actions > Varia
 
 | Variable | Valor | Para qué |
 |---|---|---|
-| `TOQUE_SIN_VISTA_PREVIA` | `si` | La comprobación no enseña el texto de los mensajes. |
+| `TOQUE_VISTA_PREVIA` | `si` | La comprobación enseña los primeros mensajes, con los datos de esos clientes. Lee antes [Datos personales](#datos-personales). |
 | `TOQUE_EXIGIR_APROBACION` | `no` | Se puede lanzar sin la aprobación de otra persona. Para equipos de una sola persona. |
-| `TOQUE_CLI_URL` | una dirección | Descarga el CLI de toque de otra dirección, por ejemplo una versión concreta. |
+| `TOQUE_CLI_VERSION` | `0.7.0` | Instala esa versión del CLI de toque, y no la última. Tiene que ser la 0.7.0 o una posterior. |
 
 ## Uso diario
 
@@ -74,14 +73,15 @@ Todo se puede hacer desde la web de GitHub, sin instalar nada.
 ### 2. Mirar la comprobación
 
 En el pull request, abre la pestaña **Checks** y mira el resumen de **Comprobar campañas**. Dice
-cuántos mensajes saldrían, cuántos créditos costarían, tu saldo y cómo quedan los primeros
-mensajes. Si hay errores, dice en qué fila del CSV están; corrígelos en la misma rama y la
-comprobación se repite.
+cuántos mensajes saldrían, cuántos créditos costarían y tu saldo. Si hay errores, dice en qué fila
+del CSV están; corrígelos en la misma rama y la comprobación se repite. No enseña los mensajes,
+porque llevan datos de tus clientes.
 
 ### 3. Pedir la aprobación y mergear
 
-Otra persona revisa el pull request y lo aprueba (**Review changes > Approve**). Después se
-mergea. Si se cambia algo tras la aprobación, hay que aprobar otra vez.
+Otra persona lee el mensaje en la pestaña **Files changed** (es el fichero `plantilla.txt`), mira
+la comprobación y aprueba el pull request (**Review changes > Approve**). Después se mergea. Si se
+cambia algo tras la aprobación, hay que aprobar otra vez.
 
 ### 4. Lanzar
 
@@ -126,6 +126,7 @@ phone,Nombre,Pedido,Tienda
 | La campaña tiene errores (un teléfono mal, una columna que falta) | El pull request queda en rojo y el envío se niega. |
 | El pull request no lo aprobó otra persona, o se cambió después de aprobarlo | El envío se niega. |
 | La campaña ya se lanzó | El envío se niega, salvo que marques **reenviar**. |
+| Se repite con **Re-run jobs** un lanzamiento que llevaba **reenviar** | El envío se niega. |
 | Se lanza desde una rama que no es la principal | El envío se niega. |
 | La carpeta empieza por `ejemplo-` | El envío se niega. |
 
@@ -139,8 +140,9 @@ sin que alguien lo pida.
   con los colaboradores justos.
 - Git lo guarda todo: borrar un CSV no lo quita del historial. Si una persona pide que borres sus
   datos, tendrás que reescribir el historial o borrar el repositorio.
-- La comprobación enseña los primeros mensajes en el resumen del pull request. Lo ve quien tenga
-  acceso al repositorio. Con `TOQUE_SIN_VISTA_PREVIA=si` deja de enseñarlos.
+- La comprobación no enseña los mensajes, solo cuántos son, cuánto cuestan y en qué filas hay
+  errores. Con `TOQUE_VISTA_PREVIA=si` enseña los primeros: los ve quien tenga acceso al
+  repositorio y se quedan en el registro de Actions aunque borres el CSV.
 - Si no quieres guardar los datos en git, genera `clientes.csv` en el propio workflow desde tu
   sistema, justo antes de comprobar y de enviar, y guarda en el repositorio solo la plantilla.
 
@@ -152,6 +154,8 @@ enviarla y gastar créditos.
 - Cualquiera con permiso de escritura en el repositorio puede lanzar campañas y, cambiando un
   workflow en una rama, leer la clave. Da ese permiso solo a quien confíes el envío.
 - No cambies el disparador de los workflows a `pull_request_target`.
+- El CLI de toque usa la clave. Los workflows comprueban, antes de ejecutarlo, que el fichero
+  descargado es el que publicó toque.cc (su checksum) y, si no lo es, se paran.
 - Si la clave se expone, revócala en [API Keys](https://toque.cc/dashboard/apikeys) y crea otra.
 
 ## Preguntas frecuentes
@@ -170,6 +174,12 @@ etiqueta.
 
 **¿Puedo usarlo desde mi ordenador?** Sí. Con el CLI de toque instalado:
 `toque sms check --template campanas/rebajas-enero/plantilla.txt --csv campanas/rebajas-enero/clientes.csv`.
+Ahí sí ves cómo quedan los primeros mensajes.
+
+**Ya tenía un repositorio hecho con esta plantilla.** Los cambios de aquí no le llegan solos.
+Copia de aquí, encima de los tuyos, los dos ficheros de `.github/workflows/` y, de
+`.github/scripts/`, `instalar-toque.sh`, `comprobar-campana.sh` y `lanzar-campana.sh`. Borra
+después las variables `TOQUE_CLI_URL` y `TOQUE_SIN_VISTA_PREVIA`, que ya no hacen nada.
 
 ## Licencia
 

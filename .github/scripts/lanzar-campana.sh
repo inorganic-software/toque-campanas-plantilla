@@ -48,6 +48,11 @@ if [ -n "$anteriores" ] && [ "$reenviar" != "true" ]; then
   printf '%s\n' "$anteriores" | sed 's/^/  /'
   error "Esta campaña ya se lanzó. Para enviarla otra vez, marca la casilla de reenviar."
 fi
+# "Re-run jobs" repite la ejecución con la casilla de reenviar como estaba: sin esto, la campaña
+# saldría otra vez sin que nadie lo volviera a pedir.
+if [ "$reenviar" = "true" ] && [ "${GITHUB_RUN_ATTEMPT:-1}" != "1" ]; then
+  error "Una ejecución con la casilla de reenviar no se puede repetir. No se ha enviado nada ahora. Mira en toque.cc si la campaña ya salió y, si hace falta, lánzala de nuevo con Run workflow."
+fi
 
 echo "::group::Aprobación de otra persona"
 "$aqui/comprobar-aprobacion.sh" "$carpeta"
