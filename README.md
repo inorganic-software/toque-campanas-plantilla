@@ -126,6 +126,7 @@ phone,Nombre,Pedido,Tienda
 | La campaña tiene errores (un teléfono mal, una columna que falta) | El pull request queda en rojo y el envío se niega. |
 | El pull request no lo aprobó otra persona, o se cambió después de aprobarlo | El envío se niega. |
 | La campaña ya se lanzó | El envío se niega, salvo que marques **reenviar**. |
+| Se repite con **Re-run jobs** un lanzamiento que llevaba **reenviar** | El envío se niega. |
 | Se lanza desde una rama que no es la principal | El envío se niega. |
 | La carpeta empieza por `ejemplo-` | El envío se niega. |
 
@@ -177,8 +178,8 @@ Ahí sí ves cómo quedan los primeros mensajes.
 
 **Ya tenía un repositorio hecho con esta plantilla.** Los cambios de aquí no le llegan solos.
 Copia de aquí, encima de los tuyos, los dos ficheros de `.github/workflows/` y, de
-`.github/scripts/`, `instalar-toque.sh` y `comprobar-campana.sh`. Borra después las variables
-`TOQUE_CLI_URL` y `TOQUE_SIN_VISTA_PREVIA`, que ya no hacen nada.
+`.github/scripts/`, `instalar-toque.sh`, `comprobar-campana.sh` y `lanzar-campana.sh`. Borra
+después las variables `TOQUE_CLI_URL` y `TOQUE_SIN_VISTA_PREVIA`, que ya no hacen nada.
 
 ## Licencia
 
