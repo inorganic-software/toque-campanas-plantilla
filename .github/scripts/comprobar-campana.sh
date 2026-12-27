@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Comprueba una campaña con `toque sms check`. No envía nada ni gasta créditos.
+# Lo que escribe se queda en el registro y en el resumen de la ejecución, que lee más gente
+# que el CSV: por eso no lleva datos de los clientes.
 #
 # Uso: comprobar-campana.sh campanas/<nombre>
 #
-# TOQUE_SIN_VISTA_PREVIA=si deja los textos de los mensajes fuera de la salida.
+# TOQUE_VISTA_PREVIA=si enseña los primeros mensajes, con los datos de esos clientes.
 set -euo pipefail
 
 carpeta="${1:?Uso: comprobar-campana.sh campanas/<nombre>}"
@@ -28,8 +30,17 @@ if [ "$faltan" -ne 0 ]; then
   exit 1
 fi
 
+# Si el CSV empieza sin los nombres de las columnas, toque toma por nombres los datos del primer
+# cliente y los escribe en el error. Por eso se mira aquí, y el mensaje no copia la fila.
+cabecera="$(LC_ALL=C grep -a -m 1 '[^[:space:]]' "$csv" || true)"
+cabecera="${cabecera#$'\xEF\xBB\xBF'}"
+if ! LC_ALL=C grep -aEiq '(^|,)[[:space:]"]*phone(_number)?[[:space:]"]*(,|$)' <<< "$cabecera"; then
+  echo "::error::La primera fila de $csv tiene que ser la de los nombres de las columnas, separados por comas, y uno tiene que ser phone."
+  exit 1
+fi
+
 opciones=(--template "$plantilla" --csv "$csv")
-if [ "${TOQUE_SIN_VISTA_PREVIA:-}" = "si" ]; then
+if [ "${TOQUE_VISTA_PREVIA:-}" != "si" ]; then
   opciones+=(--no-preview)
 fi
 

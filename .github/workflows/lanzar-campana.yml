@@ -64,7 +64,7 @@ jobs:
       - name: Lanzar la campaña
         env:
           TOQUE_API_KEY: ${{ secrets.TOQUE_API_KEY }}
-          TOQUE_SIN_VISTA_PREVIA: ${{ vars.TOQUE_SIN_VISTA_PREVIA }}
+          TOQUE_VISTA_PREVIA: ${{ vars.TOQUE_VISTA_PREVIA }}
           TOQUE_EXIGIR_APROBACION: ${{ vars.TOQUE_EXIGIR_APROBACION }}
           GH_TOKEN: ${{ github.token }}
           CAMPANA: ${{ inputs.campana }}

@@ -42,7 +42,7 @@ jobs:
       - name: Comprobar las campañas
         env:
           TOQUE_API_KEY: ${{ secrets.TOQUE_API_KEY }}
-          TOQUE_SIN_VISTA_PREVIA: ${{ vars.TOQUE_SIN_VISTA_PREVIA }}
+          TOQUE_VISTA_PREVIA: ${{ vars.TOQUE_VISTA_PREVIA }}
           BASE: ${{ github.event.pull_request.base.sha }}
           CABEZA: ${{ github.event.pull_request.head.sha }}
         run: .github/scripts/comprobar-cambios.sh "$BASE" "$CABEZA"
