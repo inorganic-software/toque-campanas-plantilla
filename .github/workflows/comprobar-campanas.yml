@@ -36,7 +36,7 @@ jobs:
 
       - name: Instalar el CLI de toque
         env:
-          TOQUE_CLI_URL: ${{ vars.TOQUE_CLI_URL }}
+          TOQUE_CLI_VERSION: ${{ vars.TOQUE_CLI_VERSION }}
         run: .github/scripts/instalar-toque.sh
 
       - name: Comprobar las campañas

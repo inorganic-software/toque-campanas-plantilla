@@ -54,7 +54,7 @@ Opciones, como variables en **Settings > Secrets and variables > Actions > Varia
 |---|---|---|
 | `TOQUE_SIN_VISTA_PREVIA` | `si` | La comprobación no enseña el texto de los mensajes. |
 | `TOQUE_EXIGIR_APROBACION` | `no` | Se puede lanzar sin la aprobación de otra persona. Para equipos de una sola persona. |
-| `TOQUE_CLI_URL` | una dirección | Descarga el CLI de toque de otra dirección, por ejemplo una versión concreta. |
+| `TOQUE_CLI_VERSION` | `0.7.0` | Instala esa versión del CLI de toque, y no la última. Tiene que ser la 0.7.0 o una posterior. |
 
 ## Uso diario
 
@@ -152,6 +152,8 @@ enviarla y gastar créditos.
 - Cualquiera con permiso de escritura en el repositorio puede lanzar campañas y, cambiando un
   workflow en una rama, leer la clave. Da ese permiso solo a quien confíes el envío.
 - No cambies el disparador de los workflows a `pull_request_target`.
+- El CLI de toque usa la clave. Los workflows comprueban, antes de ejecutarlo, que el fichero
+  descargado es el que publicó toque.cc (su checksum) y, si no lo es, se paran.
 - Si la clave se expone, revócala en [API Keys](https://toque.cc/dashboard/apikeys) y crea otra.
 
 ## Preguntas frecuentes
@@ -170,6 +172,10 @@ etiqueta.
 
 **¿Puedo usarlo desde mi ordenador?** Sí. Con el CLI de toque instalado:
 `toque sms check --template campanas/rebajas-enero/plantilla.txt --csv campanas/rebajas-enero/clientes.csv`.
+
+**Ya tenía un repositorio hecho con esta plantilla.** Los cambios de aquí no le llegan solos.
+Copia de aquí, encima de los tuyos, `.github/scripts/instalar-toque.sh` y los dos ficheros de
+`.github/workflows/`, y borra la variable `TOQUE_CLI_URL`, que ya no hace nada.
 
 ## Licencia
 
